@@ -4,7 +4,7 @@
   const MAX_INTERVAL_MS = 4 * 60 * 60 * 1000;
   const STORAGE_KEY = "will-of-the-city-prescript";
   const HISTORY_KEY = "will-of-the-city-prescript-history";
-  const RESET_ON_RELOAD = true;
+  const RESET_ON_RELOAD = false;
   const REVEAL_DURATION_MS = 1500;
   const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
@@ -152,7 +152,7 @@
   const receiveButton = document.createElement("button");
   receiveButton.className = "prescript-receive prescript-task";
   receiveButton.type = "button";
-  receiveButton.textContent = "Receive Prescript";
+  receiveButton.textContent = "- Receive Prescript -";
 
   target.append(label, receiveButton, timer, notice);
 
@@ -204,14 +204,39 @@
   let updateTimer = null;
   let isGenerating = false;
   let generationFailure = "";
+  let deliveryAnimationTimer = null;
+
+  function startDeliveryAnimation() {
+    if (deliveryAnimationTimer !== null) return;
+
+    let dots = 0;
+    receiveButton.textContent = "Delivering Prescript";
+    deliveryAnimationTimer = window.setInterval(() => {
+      dots = (dots % 3) + 1;
+      receiveButton.textContent = `Delivering Prescript${".".repeat(dots)}`;
+    }, 400);
+  }
+
+  function stopDeliveryAnimation() {
+    if (deliveryAnimationTimer === null) return;
+
+    window.clearInterval(deliveryAnimationTimer);
+    deliveryAnimationTimer = null;
+  }
 
   function render(currentState, reveal = false, revealReceiveButton = false) {
+    if (!isGenerating) {
+      stopDeliveryAnimation();
+    }
+
     if (isGenerating || generationFailure) {
       target.hidden = false;
       receiveButton.disabled = true;
-      receiveButton.textContent = isGenerating
-        ? "Delivering Prescript..."
-        : "Delivery delayed";
+      if (isGenerating) {
+        startDeliveryAnimation();
+      } else {
+        receiveButton.textContent = "Delivery delayed";
+      }
       timer.textContent = "";
       notice.textContent = generationFailure;
       markButton.disabled = true;
