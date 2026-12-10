@@ -3,20 +3,15 @@ require("dotenv").config();
 
 const express = require("express");
 const prescriptHandler = require("./lib/prescript-handler");
+const statusHandler = require("./lib/status-handler");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(express.static("public"));
 
-app.get("/api/status", (req, res) => {
-  res.json({
-    status: "online",
-    message: "Prescript backend is operational."
-  });
-});
-
+app.get("/api/status", statusHandler);
 app.post("/api/prescript", prescriptHandler);
 
 app.listen(PORT, () => {
