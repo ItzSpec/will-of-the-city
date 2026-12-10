@@ -1,0 +1,16 @@
+{
+  "name": "will-of-the-city",
+  "version": "1.0.0",
+  "description": "",
+  "main": "prescript.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "openai": "^7.72.0"
+  }
+}

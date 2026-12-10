@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="For it is the will of the city.">
+  <meta name="author" content="Will of the City">
+  <title>DEVICE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="glow">
+    <div id="fade">
+      <button id="index-mark" class="index-mark" type="button" aria-label="Mark prescript as done">
+        <img src="index.png" alt="Index">
+      </button>
+      <section id="prescript" aria-live="polite"></section>
+      <audio id="prescript-audio" preload="auto" aria-hidden="true">
+        <source src="prescript.wav" type="audio/wav">
+      </audio>
+      <audio id="notification-audio" preload="auto" aria-hidden="true">
+        <source src="notification.wav" type="audio/wav">
+      </audio>
+      <script src="prescript.js"></script>
+    </div>
+  </main>
+</body>
+</html>

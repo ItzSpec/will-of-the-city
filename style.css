@@ -1,0 +1,129 @@
+@font-face {
+  font-family: "pixelmplus12regular";
+  src: url("PixelMplus12-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-image: url("black.png");
+  background-color: black;
+}
+
+#fade {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, 10%);
+  font-family: pixelmplus12regular;
+  font-size: 23px;
+  color: #FFFFFF;
+  animation-iteration-count: 1;
+  animation-name: fade;
+  animation-duration: 7s;
+  text-align: center;
+}
+
+.glow {
+  font-size: 80px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 0 0.2px #fff, 0 0 12px #4269b8, 0 0 50px #4269b8;
+}
+
+.index-mark {
+  display: block;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.index-mark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
+.index-mark:disabled {
+  cursor: default;
+}
+
+.index-mark img {
+  display: block;
+  width: 219px;
+  height: 260px;
+}
+
+#prescript {
+  max-width: 620px;
+  margin: 18px auto 0;
+  padding: 0 12px;
+  font-family: pixelmplus12regular, sans-serif;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.5;
+  text-shadow: 0 0 12px #4269b8;
+}
+
+#prescript .prescript-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+#prescript .prescript-receive {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-shadow: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#prescript .prescript-receive:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+#prescript .prescript-receive:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+#prescript .prescript-task {
+  margin: 0;
+}
+
+#prescript .prescript-timer {
+  margin: 10px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+#prescript .prescript-notice {
+  margin: 8px 0 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+@keyframes fade {
+  0% { opacity: 1; }
+  1% { opacity: 0; }
+  100% { opacity: 1; }
+}
