@@ -4,7 +4,7 @@
   const MAX_INTERVAL_MS = 4 * 60 * 60 * 1000;
   const STORAGE_KEY = "will-of-the-city-prescript";
   const HISTORY_KEY = "will-of-the-city-prescript-history";
-  const RESET_ON_RELOAD = false;
+  const RESET_ON_RELOAD = true;
   const REVEAL_DURATION_MS = 1500;
   const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
