@@ -8,6 +8,7 @@
   const REVEAL_DURATION_MS = 1500;
   const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
+  const COMPLETION_TEXT = "You did well, citizen.";
 
   const target = document.getElementById("prescript");
   const markButton = document.getElementById("index-mark");
@@ -191,11 +192,12 @@
     animateText(text, REVEAL_DURATION_MS);
   }
 
-  function playNotification() {
+  function playNotification(
+    failureMessage = "The Prescript arrived, but its notification sound could not be played."
+  ) {
     notificationSound.play().catch((error) => {
       console.warn("Could not play notification.wav.", error);
-      notice.textContent =
-        "The Prescript arrived, but its notification sound could not be played.";
+      notice.textContent = failureMessage;
     });
   }
 
@@ -212,7 +214,7 @@
     let dots = 0;
     receiveButton.textContent = "Delivering Prescript";
     deliveryAnimationTimer = window.setInterval(() => {
-      dots = (dots % 3) + 1;
+      dots = (dots + 1) % 4;
       receiveButton.textContent = `Delivering Prescript${".".repeat(dots)}`;
     }, 400);
   }
@@ -265,11 +267,14 @@
 
     if (currentState.received) {
       receiveButton.disabled = true;
+      const displayedText = currentState.completed
+        ? COMPLETION_TEXT
+        : currentState.task;
 
       if (reveal) {
-        animateTask(currentState.task);
+        animateTask(displayedText);
       } else {
-        receiveButton.textContent = currentState.task;
+        receiveButton.textContent = displayedText;
       }
     } else {
       receiveButton.disabled = false;
@@ -386,7 +391,10 @@
         "This Prescript may not be retained after reloading.";
     }
 
-    render(state);
+    render(state, true);
+    playNotification(
+      "Execution recorded, but the notification sound could not be played."
+    );
   });
 
   window.setInterval(() => {
