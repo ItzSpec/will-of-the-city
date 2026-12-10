@@ -212,10 +212,10 @@
     if (deliveryAnimationTimer !== null) return;
 
     let dots = 0;
-    receiveButton.textContent = "Delivering Prescript";
+    receiveButton.textContent = "Delivering your Prescript";
     deliveryAnimationTimer = window.setInterval(() => {
       dots = (dots + 1) % 4;
-      receiveButton.textContent = `Delivering Prescript${".".repeat(dots)}`;
+      receiveButton.textContent = `Delivering your Prescript${".".repeat(dots)}`;
     }, 400);
   }
 
