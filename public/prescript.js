@@ -106,7 +106,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(HISTORY_KEY));
       return Array.isArray(saved)
-        ? saved.filter(item => typeof item === "string").slice(-30)
+        ? saved.filter(item => typeof item === "string").slice(-10)
         : [];
     } catch (error) {
       console.warn("Could not read Prescript history.", error);
@@ -120,7 +120,7 @@
       history.push(task);
       localStorage.setItem(
         HISTORY_KEY,
-        JSON.stringify(history.slice(-30))
+        JSON.stringify(history.slice(-10))
       );
     } catch (error) {
       console.warn("Could not save Prescript history.", error);
