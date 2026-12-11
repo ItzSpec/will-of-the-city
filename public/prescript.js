@@ -10,7 +10,7 @@
   const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
   const TIMER_REFRESH_MS = 60 * 1000;
-  const COMPLETION_TEXT = "You did well, citizen.";
+  const COMPLETION_TEXT = "You've done well, citizen. Hermes is pleased.";
   const SCRAMBLE_SYMBOLS = "▓░█▒01!?<>#%";
 
   function getResetOnReloadSetting() {
