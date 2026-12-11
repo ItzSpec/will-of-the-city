@@ -1,8 +1,11 @@
+
 (() => {
   const MIN_INTERVAL_MS = 2 * 60 * 60 * 1000;
   const MAX_INTERVAL_MS = 4 * 60 * 60 * 1000;
   const STORAGE_KEY = "will-of-the-city-prescript";
   const HISTORY_KEY = "will-of-the-city-prescript-history";
+  const RESET_MODE_KEY = "will-of-the-city-reset-on-reload";
+  const RESET_ON_RELOAD = getResetOnReloadSetting();
   const REVEAL_DURATION_MS = 1500;
   const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
@@ -10,13 +13,51 @@
   const COMPLETION_TEXT = "You did well, citizen.";
   const SCRAMBLE_SYMBOLS = "▓░█▒01!?<>#%";
 
+  function getResetOnReloadSetting() {
+    const params = new URLSearchParams(window.location.search);
+    const urlSetting = params.get("reset");
+
+    if (urlSetting === "on" || urlSetting === "off") {
+      try {
+        localStorage.setItem(
+          RESET_MODE_KEY,
+          urlSetting === "on" ? "true" : "false"
+        );
+      } catch (error) {
+        console.warn("Could not save the reset preference.", error);
+      }
+
+      params.delete("reset");
+      const remainingQuery = params.toString();
+      const cleanUrl =
+        window.location.pathname +
+        (remainingQuery ? `?${remainingQuery}` : "") +
+        window.location.hash;
+
+      window.history.replaceState(null, "", cleanUrl);
+      return urlSetting === "on";
+    }
+
+    try {
+      return localStorage.getItem(RESET_MODE_KEY) === "true";
+    } catch (error) {
+      console.warn(
+        "Could not read the reset preference; using the default.",
+        error
+      );
+      return false;
+    }
+  }
+
   const target = document.getElementById("prescript");
   const markButton = document.getElementById("index-mark");
   const receiveSound = document.getElementById("prescript-audio");
   const notificationSound = document.getElementById("notification-audio");
 
   if (!target || !markButton || !receiveSound || !notificationSound) {
-    console.error("Prescript display, Index control, or audio elements were not found.");
+    console.error(
+      "Prescript display, Index control, or audio elements were not found."
+    );
     return;
   }
 
@@ -77,7 +118,10 @@
     try {
       const history = readHistory();
       history.push(task);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-30)));
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify(history.slice(-30))
+      );
     } catch (error) {
       console.warn("Could not save Prescript history.", error);
     }
@@ -90,23 +134,23 @@
 
       const savedState = JSON.parse(saved);
       const hasValidFlags =
-        typeof savedState.hidden === "boolean" &&
         typeof savedState.completed === "boolean" &&
+        (savedState.hidden === undefined ||
+          typeof savedState.hidden === "boolean") &&
         (savedState.received === undefined ||
           typeof savedState.received === "boolean");
-      const hasValidDeadline =
-        savedState.deadlineMs === null ||
-        Number.isFinite(savedState.deadlineMs);
 
       if (
         typeof savedState.task === "string" &&
         Number.isFinite(savedState.nextAt) &&
-        hasValidDeadline &&
         hasValidFlags
       ) {
         if (savedState.received === undefined) {
           savedState.received = true;
         }
+
+        delete savedState.hidden;
+        delete savedState.deadlineMs;
         return savedState;
       }
     } catch (error) {
@@ -121,7 +165,10 @@
 
   function saveState(currentState) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(currentState)
+      );
       return true;
     } catch (error) {
       console.warn("Could not save the Prescript state.", error);
@@ -166,7 +213,8 @@
   }
 
   function playNotification(
-    failureMessage = "The Prescript arrived, but its notification sound could not be played."
+    failureMessage =
+      "The Prescript arrived, but its notification sound could not be played."
   ) {
     notificationSound.play().catch((error) => {
       console.warn("Could not play notification.wav.", error);
@@ -179,9 +227,11 @@
 
     let dots = 0;
     receiveButton.textContent = "Delivering your Prescript";
+
     deliveryAnimationTimer = window.setInterval(() => {
       dots = (dots + 1) % 4;
-      receiveButton.textContent = `Delivering your Prescript${".".repeat(dots)}`;
+      receiveButton.textContent =
+        `Delivering your Prescript${".".repeat(dots)}`;
     }, 400);
   }
 
@@ -192,13 +242,21 @@
     deliveryAnimationTimer = null;
   }
 
-  function render(currentState, reveal = false, revealReceiveButton = false) {
+  function render(
+    currentState,
+    reveal = false,
+    revealReceiveButton = false
+  ) {
     if (!isGenerating) {
       stopDeliveryAnimation();
     }
 
+    target.hidden = false;
+    receiveButton.hidden = false;
+    timer.hidden = false;
+    notice.hidden = false;
+
     if (isGenerating || generationFailure) {
-      target.hidden = false;
       receiveButton.disabled = true;
 
       if (isGenerating) {
@@ -210,28 +268,22 @@
       timer.textContent = "";
       notice.textContent = generationFailure;
       markButton.disabled = true;
+
       markButton.setAttribute(
         "aria-label",
         isGenerating
           ? "Prescript is being delivered"
           : "Prescript delivery unavailable"
       );
+
       return;
     }
 
     if (!currentState) return;
 
-    if (currentState.hidden) {
-      target.hidden = true;
-      markButton.disabled = true;
-      markButton.setAttribute("aria-label", "No Prescript available");
-      return;
-    }
-
-    target.hidden = false;
-
     if (currentState.received) {
       receiveButton.disabled = true;
+
       const displayedText = currentState.completed
         ? COMPLETION_TEXT
         : currentState.task;
@@ -245,20 +297,27 @@
       receiveButton.disabled = false;
 
       if (revealReceiveButton) {
-        animateText("Receive Prescript", RECEIVE_BUTTON_REVEAL_DURATION_MS);
+        animateText(
+          "Receive Prescript",
+          RECEIVE_BUTTON_REVEAL_DURATION_MS
+        );
       } else {
         receiveButton.textContent = "Receive Prescript";
       }
     }
 
-    timer.textContent = `Next Prescript will be delivered in ${formatTime(
-      currentState.nextAt - Date.now()
-    )}`;
+    timer.textContent =
+      `Next Prescript will be delivered in ${formatTime(
+        currentState.nextAt - Date.now()
+      )}`;
+
     notice.textContent = currentState.completed
       ? "EXECUTION RECORDED"
       : persistenceWarning;
 
-    markButton.disabled = !currentState.received || currentState.completed;
+    markButton.disabled =
+      !currentState.received || currentState.completed;
+
     markButton.setAttribute(
       "aria-label",
       currentState.completed
@@ -272,8 +331,12 @@
   async function createPrescript() {
     const response = await fetch("/api/prescript", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ previousInstructions: readHistory() })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        previousInstructions: readHistory()
+      })
     });
 
     if (!response.ok) {
@@ -286,26 +349,27 @@
         // The server did not return a JSON error body.
       }
 
-      throw new Error(detail || `Prescript request failed (${response.status}).`);
+      throw new Error(
+        detail || `Prescript request failed (${response.status}).`
+      );
     }
 
     const data = await response.json();
 
-    if (typeof data.prescript !== "string" || !data.prescript.trim()) {
-      throw new Error("The Weavers returned an empty or invalid Prescript.");
+    if (
+      typeof data.prescript !== "string" ||
+      !data.prescript.trim()
+    ) {
+      throw new Error(
+        "The Weavers returned an empty or invalid Prescript."
+      );
     }
 
     const task = data.prescript.trim();
     saveToHistory(task);
 
-    const deadlineMs = Math.random() < 0.08
-      ? (5 + Math.floor(Math.random() * 115)) * 60 * 1000
-      : null;
-
     return {
       task,
-      deadlineMs,
-      hidden: deadlineMs !== null && deadlineMs < MIN_INTERVAL_MS,
       received: false,
       completed: false,
       nextAt: Date.now() + randomInterval()
@@ -314,7 +378,10 @@
 
   function scheduleNextUpdate() {
     if (!state) return;
-    if (updateTimer !== null) window.clearTimeout(updateTimer);
+
+    if (updateTimer !== null) {
+      window.clearTimeout(updateTimer);
+    }
 
     const delay = Math.max(0, state.nextAt - Date.now());
 
@@ -348,7 +415,8 @@
       setPersistenceWarning();
       render(state, false, true);
 
-      if (!state.hidden) playNotification();
+      playNotification();
+
       scheduleNextUpdate();
     } catch (error) {
       console.error(
@@ -359,16 +427,20 @@
       );
 
       isGenerating = false;
+
       generationFailure = initialDelivery
         ? "Prescript delivery is temporarily unavailable. Retrying in one minute..."
         : "Prescript delivery is temporarily unavailable. Retrying shortly...";
+
       render(state);
       scheduleRetry(initialDelivery);
     }
   }
 
   async function initialize() {
-    const savedState = readSavedState();
+    const savedState = RESET_ON_RELOAD
+      ? null
+      : readSavedState();
 
     if (savedState && savedState.nextAt > Date.now()) {
       state = savedState;
@@ -382,8 +454,41 @@
     await deliverPrescript(true);
   }
 
+  // Alt + Shift + R toggles reset-on-reload and reloads the page.
+  window.addEventListener("keydown", (event) => {
+    if (
+      event.altKey &&
+      event.shiftKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      event.key.toLowerCase() === "r"
+    ) {
+      event.preventDefault();
+
+      const nextSetting = !RESET_ON_RELOAD;
+
+      try {
+        localStorage.setItem(
+          RESET_MODE_KEY,
+          String(nextSetting)
+        );
+
+        console.info(
+          `Reset on reload ${nextSetting ? "ENABLED" : "DISABLED"}. Reloading...`
+        );
+
+        window.location.reload();
+      } catch (error) {
+        console.warn(
+          "Could not change the reset preference.",
+          error
+        );
+      }
+    }
+  });
+
   receiveButton.addEventListener("click", () => {
-    if (!state || state.hidden || state.received) return;
+    if (!state || state.received) return;
 
     state.received = true;
     setPersistenceWarning();
@@ -397,18 +502,27 @@
   });
 
   markButton.addEventListener("click", () => {
-    if (!state || state.hidden || !state.received || state.completed) return;
+    if (
+      !state ||
+      !state.received ||
+      state.completed
+    ) {
+      return;
+    }
 
     state.completed = true;
     setPersistenceWarning();
     render(state, true);
+
     playNotification(
       "Execution recorded, but the notification sound could not be played."
     );
   });
 
   window.setInterval(() => {
-    if (state) render(state);
+    if (state) {
+      render(state);
+    }
   }, TIMER_REFRESH_MS);
 
   initialize();
