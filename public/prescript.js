@@ -307,7 +307,7 @@
     }
 
     timer.textContent =
-      `Next Prescript will be delivered in ${formatTime(
+      `Your next Prescript will be delivered in ${formatTime(
         currentState.nextAt - Date.now()
       )}`;
 
