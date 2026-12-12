@@ -1,4 +1,7 @@
-
+/*
+  Kill them... Kill them all...
+            🐰🐈
+*/ 
 (() => {
   const MIN_INTERVAL_MS = 2 * 60 * 60 * 1000;
   const MAX_INTERVAL_MS = 4 * 60 * 60 * 1000;
@@ -346,7 +349,7 @@
         const errorData = await response.json();
         detail = errorData.error || "";
       } catch {
-        // The server did not return a JSON error body.
+        // the server did not return a json error body
       }
 
       throw new Error(
@@ -454,7 +457,7 @@
     await deliverPrescript(true);
   }
 
-  // Alt + Shift + R toggles reset-on-reload and reloads the page.
+  // alt + shift + r for toggling  reset-on-reload for debugging
   window.addEventListener("keydown", (event) => {
     if (
       event.altKey &&
