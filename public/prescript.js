@@ -301,7 +301,7 @@
 
       if (revealReceiveButton) {
         animateText(
-          "Receive Prescript",
+          "- Receive Prescript -",
           RECEIVE_BUTTON_REVEAL_DURATION_MS
         );
       } else {
