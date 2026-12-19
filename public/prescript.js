@@ -9,8 +9,8 @@
   const HISTORY_KEY = "will-of-the-city-prescript-history";
   const RESET_MODE_KEY = "will-of-the-city-reset-on-reload";
   const RESET_ON_RELOAD = getResetOnReloadSetting();
-  const REVEAL_DURATION_MS = 1500;
-  const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
+  const REVEAL_DURATION_MS = 1300;
+  const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1300;
   const RETRY_DELAY_MS = 60 * 1000;
   const TIMER_REFRESH_MS = 60 * 1000;
   const COMPLETION_TEXT = "You've done well, citizen. Hermes is pleased.";
