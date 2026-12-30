@@ -315,7 +315,7 @@
       )}`;
 
     notice.textContent = currentState.completed
-      ? "_Clear._"
+      ? "EXECUTION RECORDED"
       : persistenceWarning;
 
     markButton.disabled =
