@@ -324,7 +324,7 @@
     markButton.setAttribute(
       "aria-label",
       currentState.completed
-        ? "_Clear._"
+        ? "EXECUTION RECORDED"
         : currentState.received
           ? "_Mark Prescript as done._"
           : "_Receive a Prescript first._"
