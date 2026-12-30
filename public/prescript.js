@@ -9,11 +9,11 @@
   const HISTORY_KEY = "will-of-the-city-prescript-history";
   const RESET_MODE_KEY = "will-of-the-city-reset-on-reload";
   const RESET_ON_RELOAD = getResetOnReloadSetting();
-  const REVEAL_DURATION_MS = 1300;
-  const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1300;
+  const REVEAL_DURATION_MS = 1200;
+  const RECEIVE_BUTTON_REVEAL_DURATION_MS = 1200;
   const RETRY_DELAY_MS = 60 * 1000;
   const TIMER_REFRESH_MS = 60 * 1000;
-  const COMPLETION_TEXT = "You've done well, citizen. Hermes is pleased.";
+  const COMPLETION_TEXT = "_Clear._";
   const SCRAMBLE_SYMBOLS = "▓░█▒01!?<>#%";
 
   function getResetOnReloadSetting() {
@@ -265,7 +265,7 @@
       if (isGenerating) {
         startDeliveryAnimation();
       } else {
-        receiveButton.textContent = "Delivery delayed";
+        receiveButton.textContent = "_Delivery delayed._";
       }
 
       timer.textContent = "";
@@ -275,8 +275,8 @@
       markButton.setAttribute(
         "aria-label",
         isGenerating
-          ? "Prescript is being delivered"
-          : "Prescript delivery unavailable"
+          ? "_Prescript is being delivered._"
+          : "_Prescript delivery unavailable._"
       );
 
       return;
@@ -301,11 +301,11 @@
 
       if (revealReceiveButton) {
         animateText(
-          "- Receive Prescript -",
+          "_Receive Prescript._",
           RECEIVE_BUTTON_REVEAL_DURATION_MS
         );
       } else {
-        receiveButton.textContent = "Receive Prescript";
+        receiveButton.textContent = "_Receive Prescript._";
       }
     }
 
@@ -315,7 +315,7 @@
       )}`;
 
     notice.textContent = currentState.completed
-      ? "EXECUTION RECORDED"
+      ? "_Clear._"
       : persistenceWarning;
 
     markButton.disabled =
@@ -324,10 +324,10 @@
     markButton.setAttribute(
       "aria-label",
       currentState.completed
-        ? "Execution recorded"
+        ? "_Clear._"
         : currentState.received
-          ? "Mark Prescript as done"
-          : "Receive a Prescript first"
+          ? "_Mark Prescript as done._"
+          : "_Receive a Prescript first._"
     );
   }
 
